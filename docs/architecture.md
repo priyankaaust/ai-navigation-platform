@@ -51,7 +51,7 @@ flowchart TD
 | Security | Helmet, CORS, Rate Limiting |
 | Database Connectivity | node-postgres |
 | AI Provider | Planned LLM integration |
-| Mapping Provider | Planned Google Maps integration |
+| Mapping Provider | Leaflet, OpenStreetMap, Geoapify and openrouteservice |
 | Version Control | Git and GitHub |
 
 ## 4. Component Responsibilities
@@ -211,3 +211,9 @@ Pending implementation and verification:
 
 This document will be updated as implementation
 progresses.
+
+## Mapping Architecture Decision Record
+
+See [ADR-001: Mapping Provider Selection](mapping-provider-decision.md)
+for the provider selection rationale, baseline requirement
+coverage, known limitations, risk mitigation and validation plan.
