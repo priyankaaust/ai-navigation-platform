@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import NavigationMap from './components/NavigationMap'
 import {
   Navigation,
   MapPin,
@@ -148,10 +149,8 @@ function App() {
             <h2 className="text-lg font-semibold">Journey map</h2>
           </div>
 
-          <div className="min-h-[420px] bg-slate-200 flex flex-col items-center justify-center text-slate-500">
-            <MapPin size={48} className="mb-4 text-slate-400" />
-            <p className="font-semibold">Interactive map</p>
-            <p className="text-sm mt-2">Map provider integration pending</p>
+          <div className="h-[420px] relative z-0">
+            <NavigationMap location={location} />
           </div>
 
           <div className="grid grid-cols-3 divide-x divide-slate-200 p-5">
