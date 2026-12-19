@@ -118,3 +118,76 @@ This test validates basic routing functionality between two public locations in 
 The returned duration represents a provider-generated estimate rather than a measured journey duration.
 
 The test selects the first geocoding candidate. Production-quality ambiguity resolution requires additional validation and user clarification.
+
+## 4. Multi-Stop Routing Validation
+
+**Test ID:** ORS-002  
+**Test date:** December 19, 2026  
+**Test type:** Automated provider integration test  
+**Environment:** Ubuntu WSL, Node.js  
+**Test script:** `backend/scripts/test-multi-stop.js`
+
+### Objective
+
+Verify that the routing provider supports multiple intermediate waypoints and returns individual route segments, aggregate distance, estimated driving duration and route geometry.
+
+### Test Input
+
+1. Memorial University — Origin
+2. The Rooms — Intermediate stop
+3. Bannerman Park — Intermediate stop
+4. Avalon Mall — Destination
+
+All geographic coordinates were retrieved dynamically from Geoapify.
+
+### Expected and Actual Results
+
+| Metric | Expected | Actual |
+| --- | --- | --- |
+| HTTP status | 200 | 200 |
+| Total locations | 4 | 4 |
+| Intermediate stops | 2 | 2 |
+| Route segments | 3 | 3 |
+| Distance | Positive value | 8.26 km |
+| Driving duration | Positive value | 16.07 minutes |
+| Geometry | Valid LineString | 258 points |
+| Test status | PASS | PASS |
+
+### Segment Results
+
+| Origin | Destination | Distance | Duration |
+| --- | --- | --- | --- |
+| Memorial University | The Rooms | 2.98 km | 5.86 min |
+| The Rooms | Bannerman Park | 0.92 km | 2.14 min |
+| Bannerman Park | Avalon Mall | 4.35 km | 8.07 min |
+
+### Observations
+
+The provider successfully calculated a continuous driving route through four specified locations in sequential order.
+
+The minor difference between the sum of displayed segment distances and the total distance is consistent with rounding.
+
+This test demonstrates provider-level support for the mandatory multi-stop routing requirement.
+
+### Limitations
+
+- The route follows the supplied waypoint order.
+- Stop-order optimization has not yet been implemented.
+- Estimated driving duration excludes time spent at intermediate stops.
+- No verified live traffic information is included.
+- This test does not establish predictive ETA accuracy.
+- Frontend route visualization remains pending.
+
+### Reproduction
+
+From the backend directory, execute:
+
+`node scripts/test-multi-stop.js`
+
+### Evidence
+
+See `evidence/ORS-002-multi-stop-success.png`.
+
+### Next Step
+
+Validate category-based nearby place search, followed by reusable provider adapters and deterministic route optimization.
