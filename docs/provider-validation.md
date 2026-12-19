@@ -191,3 +191,69 @@ See `evidence/ORS-002-multi-stop-success.png`.
 ### Next Step
 
 Validate category-based nearby place search, followed by reusable provider adapters and deterministic route optimization.
+
+## 5. Nearby Place-Search Validation
+
+**Test ID:** GEO-002  
+**Test date:** December 19, 2026  
+**Test type:** Automated provider smoke test  
+**Environment:** Ubuntu WSL, Node.js  
+**Test script:** `backend/scripts/test-nearby-places.js`
+
+### Objective
+
+Verify that Geoapify can dynamically discover geographic candidates based on predefined place categories and a specified search radius.
+
+### Test Configuration
+
+- Reference location: Avalon Mall, St. John's, NL.
+- Coordinates: Retrieved during GEO-001.
+- Search radius: 3,000 meters.
+- Maximum results: Five per category.
+- Request timeout: 10 seconds.
+
+### Expected and Actual Results
+
+| Category | Expected HTTP Status | Actual HTTP Status | Candidates | Result |
+| --- | --- | --- | --- | --- |
+| Gas stations | 200 | 200 | 5 | PASS |
+| Coffee shops | 200 | 200 | 5 | PASS |
+| Pharmacies | 200 | 200 | 5 | PASS |
+
+**Overall test status:** PASS
+
+### Closest Candidates
+
+| Category | Business | Distance |
+| --- | --- | --- |
+| Gas station | Irving | 247 m |
+| Coffee shop | Tim Hortons | 170 m |
+| Pharmacy | Lawtons Drugs | 145 m |
+
+### Engineering Observations
+
+- All three supported categories returned geographic candidates.
+- The provider returned valid coordinates and place identifiers, as verified by automated assertions.
+- Category-based discovery reduces reliance on AI-generated geographic information.
+- Two Tim Hortons records were returned at the same address with slightly different distances, indicating a potential duplicate record.
+- Candidate deduplication should be considered during backend implementation.
+- Geographic proximity does not necessarily represent minimum driving detour.
+
+### Limitations
+
+- Business opening hours and operational status were not verified.
+- Provider data may contain incomplete, outdated or duplicate records.
+- The test does not evaluate route suitability.
+- The search uses a fixed public reference location.
+- Results are limited to five candidates per category.
+- Empty-result and provider-failure scenarios remain to be tested.
+
+### Evidence
+
+See `evidence/GEO-002-nearby-places-success.png`.
+
+### Reproduction
+
+From the backend directory, execute:
+
+`node scripts/test-nearby-places.js`
