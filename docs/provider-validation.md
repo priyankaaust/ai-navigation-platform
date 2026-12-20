@@ -358,3 +358,249 @@ From the backend directory, execute:
 ### Evidence
 
 `evidence/SVC-001-geoapify-service-success.png`
+
+
+## SVC-002: Reusable OpenRouteService Routing Service
+
+**Date:** December 20, 2026
+**Status:** PASS
+**Provider:** OpenRouteService (HeiGIT)
+
+### Objective
+
+Validate the reusable routing adapter for single-destination
+and multi-stop journeys, including defensive input validation,
+response normalization, and provider error handling.
+
+### Implementation
+
+- backend/src/services/routing.service.js
+- backend/src/utils/provider-client.js
+- backend/src/utils/geo-utils.js
+- backend/scripts/test-routing-service.js
+
+### Test Results
+
+| Test | Expected Result | Actual Result |
+|---|---|---|
+| Single-destination route | Valid route and one segment | PASS |
+| Multi-stop route | Valid route and multiple segments | PASS |
+| Invalid coordinates | Rejected with status 400 | PASS |
+| Insufficient waypoints | Rejected with status 400 | PASS |
+| Unsupported profile | Rejected with status 400 | PASS |
+| Excessive waypoints | Rejected with status 400 | PASS |
+
+**Total:** 6/6 tests passed.
+
+### Issues Encountered and Resolved
+
+#### Issue 1: HTTP 410
+
+The initial reusable adapter used a different base URL
+from the previously validated provider scripts.
+
+Resolution:
+Updated the base URL to:
+https://api.heigit.org/openrouteservice
+
+#### Issue 2: Missing Route Segments
+
+The provider returned valid route geometry and summary
+metrics, but the segments property was undefined when
+instructions were disabled.
+
+Resolution:
+Enabled instructions in the routing request.
+
+The existing response validation was retained.
+
+### Engineering Decisions
+
+- Centralized provider communication in a reusable adapter.
+- Reused the shared HTTP client and coordinate utilities.
+- Validated inputs before making external API requests.
+- Restricted routing profiles using an allowlist.
+- Limited routes to a maximum of 10 locations.
+- Preserved standard GeoJSON coordinate ordering.
+- Normalized route distances and durations.
+- Retained individual route segment information.
+- Removed temporary raw response debugging logs.
+
+### Known Limitations
+
+- Route order is preserved rather than optimized.
+- Duration estimates are provider-generated and are not
+  guaranteed live-traffic predictions.
+- Cycling and walking profiles require additional testing.
+- Provider outage and malformed response scenarios require
+  dedicated automated tests.
+- Bounded retry handling remains to be implemented.
+
+### Evidence
+
+evidence/SVC-002-routing-service-success.png
+
+### Assessment Traceability
+
+- Verified route computation
+- Multi-stop navigation
+- Distance and duration estimation
+- Deterministic backend validation
+- External provider integration
+- Defensive programming
+- Foundation for agentic trip planning
+- Foundation for constraint-aware route planning
+
+
+### Issues Encountered, Root Cause Analysis and Resolution
+
+#### Issue 1: HTTP 410 - Incorrect Provider Endpoint
+
+**Observed Behaviour:**
+
+The reusable routing service failed during its first
+single-destination routing test with the following error:
+
+SVC-002 FAILED: Mapping provider returned HTTP 410
+
+**Investigation:**
+
+- Verified that the JavaScript syntax check passed.
+- Re-executed the previously successful ORS-001 and
+  ORS-002 provider validation scripts.
+- Both original scripts returned HTTP 200.
+- Confirmed that the API key and working provider
+  endpoint remained operational.
+- Compared the original working request with the
+  reusable routing service.
+
+**Root Cause:**
+
+The reusable routing service used a different base URL
+from the previously validated implementation.
+
+Incorrect endpoint:
+https://api.openrouteservice.org
+
+Previously validated endpoint:
+https://api.heigit.org/openrouteservice
+
+**Resolution:**
+
+Updated the BASE_URL constant in routing.service.js
+to use the previously validated HeiGIT endpoint.
+
+Only the base URL was changed during this debugging
+step to isolate the cause of the failure.
+
+**Result:**
+
+The provider successfully returned a GeoJSON
+FeatureCollection containing route geometry and
+summary information.
+
+
+#### Issue 2: Missing Route Segments
+
+**Observed Behaviour:**
+
+After correcting the endpoint, the provider returned
+a successful response, but the routing service
+failed during response normalization.
+
+Error:
+Invalid routing provider response from data
+
+**Investigation:**
+
+Added temporary diagnostic logging to inspect
+the required response properties.
+
+Actual diagnostic output:
+
+- Distance: 3079.3 meters
+- Duration: 389.1 seconds
+- Geometry type: LineString
+- Geometry points: 78
+- Expected segments: 1
+- Actual segments: undefined
+
+The route summary and geometry were valid, but the
+segments property was missing.
+
+Compared the request configuration against the
+previously successful multi-stop routing script.
+
+**Root Cause:**
+
+The reusable routing service requested:
+
+instructions: false
+
+The previously validated implementation requested:
+
+instructions: true
+
+Disabling instructions caused the provider to omit
+the route segments required by the normalization
+function in the observed response.
+
+**Resolution:**
+
+Changed the routing request configuration to:
+
+instructions: true
+
+Retained all existing response validation conditions
+to prevent incomplete routing data from being accepted.
+
+Temporary diagnostic logs should be removed to avoid
+unnecessary exposure of location information.
+
+
+#### Final Regression Validation
+
+After applying both corrections, the complete
+SVC-002 test script was executed together.
+
+Results:
+
+1. Single-destination routing: PASS
+2. Multi-stop routing: PASS
+3. Invalid coordinates rejected: PASS
+4. Insufficient waypoints rejected: PASS
+5. Unsupported routing profile rejected: PASS
+6. Excessive waypoints rejected: PASS
+
+Total: 6/6 tests passed.
+
+Final status: PASS
+
+
+#### Engineering Lessons Learned
+
+- Establish a known-good baseline before refactoring.
+- Compare working and failing implementations.
+- Isolate variables by changing one parameter at a time.
+- Successful HTTP responses do not guarantee valid
+  application-level data.
+- Validate external provider response contracts.
+- Preserve defensive validation rather than weakening
+  it to accommodate incomplete responses.
+- Execute the complete regression test suite after
+  resolving implementation defects.
+- Avoid exposing sensitive location data in logs.
+
+
+#### Assessment Relevance
+
+This debugging process demonstrates:
+
+- Independent problem-solving
+- External API integration
+- Root cause analysis
+- Defensive programming
+- Response contract validation
+- Regression testing
+- Reliability and graceful error handling
+- Evidence-based engineering decisions
