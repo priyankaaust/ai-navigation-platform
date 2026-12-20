@@ -257,3 +257,104 @@ See `evidence/GEO-002-nearby-places-success.png`.
 From the backend directory, execute:
 
 `node scripts/test-nearby-places.js`
+
+## 6. Geoapify Service Adapter Validation
+
+**Test ID:** SVC-001  
+**Test date:** December 19, 2026  
+**Test type:** Service integration and input validation  
+**Test script:** `backend/scripts/test-geoapify-service.js`
+
+### Objective
+
+Validate the reusable Geoapify service adapter, including geocoding, nearby place discovery, response normalization, candidate deduplication and input validation.
+
+### Test Results
+
+| Test Case | Actual Result | Status |
+| --- | --- | --- |
+| Geocoding | Two normalized candidates | PASS |
+| Destination resolution | Avalon Mall identified | PASS |
+| Nearby place search | Four coffee shop candidates | PASS |
+| Unsupported category | Rejected with status code 400 | PASS |
+| Invalid coordinates | Rejected with status code 400 | PASS |
+
+### Geocoding Confidence and Ambiguity Analysis
+
+**Search query:** Avalon Mall, St. John's, NL, Canada
+
+| Candidate | Confidence | Interpretation |
+| --- | --- | --- |
+| Avalon Mall | 1.00 | Strong destination match |
+| St. John's | 0.25 | Broader geographic match |
+
+The provider returned both a specific destination and a broader geographic candidate. The second candidate likely resulted from the city name included in the search query.
+
+Geoapify confidence scores range from 0 to 1 and represent matching confidence rather than a guaranteed probability of correctness.
+
+This observation demonstrates why the application should evaluate candidates rather than blindly select the first result.
+
+### Candidate Deduplication
+
+The previous standalone nearby place-search test returned five coffee shop candidates. The reusable service returned four candidates.
+
+The suspected duplicate Tim Hortons record at 90 Thorburn Road was absent from the new results.
+
+The observed reduction is consistent with the implemented deduplication heuristic. However, dedicated deterministic unit testing is required to confirm its effectiveness.
+
+### Engineering Decisions
+
+- Centralized external HTTP requests through a reusable provider client.
+- Normalized provider-specific responses into a consistent internal format.
+- Implemented category allowlisting.
+- Validated geographic coordinates before external API calls.
+- Implemented candidate deduplication using place IDs, normalized names, addresses and a 25-meter proximity threshold.
+- Extracted provider confidence scores for future ambiguity resolution.
+
+### Assessment Requirement Traceability
+
+**Section 2, Page 1 — Mandatory baseline requirements:**
+
+- Natural-language destination and waypoint understanding, with targeted clarification questions.
+- Geocoding and place resolution using an approved maps/places provider; never fabricate a place.
+
+**Section 4, Page 4 — Architecture requirements:**
+
+- Keep provider-specific mapping logic behind an adapter.
+
+**Section 5, Page 4 — Acceptance scenario:**
+
+- Ambiguous request: The system asks which mall or presents verified candidates rather than guessing.
+
+### Planned Ambiguity Resolution
+
+Implement deterministic candidate evaluation using:
+
+- Provider confidence scores.
+- Destination name matching.
+- Address matching.
+- Comparison of competing candidates.
+- Targeted user clarification when necessary.
+
+Confidence thresholds will be configurable prototype decision rules rather than provider-guaranteed accuracy measurements.
+
+### Current Limitations
+
+- Automated ambiguity resolution remains pending.
+- Dedicated deduplication unit tests remain pending.
+- Provider timeout and failure scenarios require additional testing.
+- The service is not yet exposed through REST endpoints.
+
+### Overall Test Result
+
+**PASS**
+
+### Reproduction
+
+From the backend directory, execute:
+
+`node scripts/test-geoapify-service.js`
+
+### Evidence
+
+`evidence/SVC-001-geoapify-service-success.png`
