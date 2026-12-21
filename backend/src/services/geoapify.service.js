@@ -55,25 +55,54 @@ function normalizePlace(feature) {
     return null
   }
 
-  return {
-    placeId: properties.place_id,
-    name: properties.name || null,
-    address: properties.formatted,
-    latitude: properties.lat,
-    longitude: properties.lon,
-    distanceMeters:
-      properties.distance ?? null,
-    confidence:
-      properties.rank?.confidence ?? null,
-    provider: 'geoapify'
-  }
+  
+return {
+  placeId: properties.place_id,
+  name: properties.name || null,
+  address: properties.formatted,
+  latitude: properties.lat,
+  longitude: properties.lon,
+
+  distanceMeters:
+    properties.distance ?? null,
+
+  confidence:
+    properties.rank?.confidence ?? null,
+
+  // Entity classification across provider endpoints
+category: properties.category ?? null,
+
+categories: Array.isArray(properties.categories)
+  ? properties.categories
+  : properties.category
+    ? [properties.category]
+    : [],
+
+resultType: properties.result_type ?? null,
+
+  // Provider ranking information
+  importance: properties.rank?.importance ?? null,
+  popularity: properties.rank?.popularity ?? null,
+  matchType: properties.rank?.match_type ?? null,
+
+  // Structured address information
+  street: properties.street ?? null,
+  houseNumber: properties.housenumber ?? null,
+  city: properties.city ?? null,
+  postcode: properties.postcode ?? null,
+  countryCode: properties.country_code ?? null,
+
+  provider: 'geoapify'
 }
+}
+
 
 // Resolve an address or place name
 export async function geocodePlace(
   query,
-  limit = 5
-) {
+  limit = 5,
+  origin = null
+){
   if (
     typeof query !== 'string' ||
     !query.trim() ||
@@ -98,7 +127,32 @@ export async function geocodePlace(
   url.searchParams.set('limit', String(limit))
   url.searchParams.set('apiKey', getApiKey())
 
+  // Prioritize results near the user's current location
+if (origin !== null) {
+  if (
+    !isValidCoordinate(
+      origin.latitude,
+      origin.longitude
+    )
+  ) {
+    throw new ProviderError(
+      'Invalid geocoding origin coordinates',
+      400
+    )
+  }
+
+  url.searchParams.set(
+    'bias',
+    `proximity:${origin.longitude},${origin.latitude}`
+  )
+}
+//console.log('DEBUG Query:', query)
+//console.log('DEBUG Origin:', origin)
+//console.log('DEBUG Bias:', url.searchParams.get('bias'))
+
   const data = await fetchProviderJson(url)
+
+  
 
   if (!Array.isArray(data?.features)) {
     throw new ProviderError(

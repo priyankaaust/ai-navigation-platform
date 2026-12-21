@@ -604,3 +604,369 @@ This debugging process demonstrates:
 - Regression testing
 - Reliability and graceful error handling
 - Evidence-based engineering decisions
+
+
+## SVC-003: Navigation Orchestration Service
+
+### 1. Objective
+
+Implement and validate a reusable navigation orchestration service
+that integrates geocoding, location resolution, ambiguity handling,
+user confirmation, and multi-stop route computation.
+
+### 2. Implementation Files
+
+- `backend/src/services/navigation.service.js`
+- `backend/src/services/geoapify.service.js`
+- `backend/src/services/routing.service.js`
+- `backend/scripts/test-navigation-service.js`
+
+### 3. Implemented Functionality
+
+- Resolve named locations using verified geocoding results.
+- Apply geographic proximity bias using origin coordinates.
+- Detect ambiguous location names.
+- Resolve locations using expected entity categories.
+- Support explicit candidate confirmation using provider place IDs.
+- Preserve the requested waypoint order.
+- Compute single-destination and multi-stop journeys.
+- Return structured clarification responses.
+- Validate origin, destination, waypoints, routing profiles,
+  and location constraint mappings.
+- Reject invalid confirmed location identifiers.
+
+### 4. Debugging Discoveries and Resolutions
+
+#### Issue 1: Geographic Ambiguity
+
+**Problem:**
+
+Searching for "The Rooms" initially returned multiple exact-name
+matches from different geographical locations, including
+St. John's, Canada, and Slovakia.
+
+Multiple candidates had a confidence score of 1.0.
+
+**Root Cause:**
+
+The geocoding request did not provide sufficient geographical
+context to prioritize locations near the journey origin.
+
+**Resolution:**
+
+Extended the Geoapify geocoding service to accept optional
+origin coordinates and apply proximity bias.
+
+    bias=proximity:longitude,latitude
+
+The navigation service now passes origin coordinates to the
+geocoding service during journey planning.
+
+**Result:**
+
+The observed search results were narrowed to two relevant
+local candidates in St. John's.
+
+**Limitation:**
+
+Proximity bias influences search ranking but does not enforce
+a strict geographical boundary.
+
+#### Issue 2: Semantic Ambiguity — The Rooms
+
+**Problem:**
+
+After resolving geographic ambiguity, Geoapify continued
+to return two exact-name matches for "The Rooms".
+
+| Property | Candidate 1 | Candidate 2 |
+|---|---|---|
+| Name | The Rooms | The Rooms |
+| Entity category | entertainment.museum | public_transport.bus |
+| Confidence | 1.0 | 1.0 |
+| Importance | 0.34533156 | 0.00006436 |
+| Entity type | Museum | Bus stop |
+
+**Root Cause:**
+
+The candidates represented different real-world entities
+sharing the same name.
+
+Both candidates had maximum provider confidence scores.
+Therefore, confidence alone could not determine user intent.
+
+**Investigation:**
+
+- Inspected raw Geoapify response metadata.
+- Compared coordinates, addresses, categories, and ranking data.
+- Identified different entity categories.
+- Observed that the candidates were approximately 50 metres apart.
+- Determined that they should not be treated as duplicate records.
+
+**Resolution:**
+
+Implemented category-aware location resolution using an
+optional expectedCategory parameter.
+
+The resolver filters candidates by exact category or
+hierarchical category prefix before evaluating exact-name
+matches.
+
+Example:
+
+    expectedCategory: 'entertainment.museum'
+
+The museum is resolved when this category is explicitly supplied.
+
+Without sufficient category information or user confirmation,
+the service returns clarification_required.
+
+**Design Decision:**
+
+Do not automatically select the candidate with the highest
+importance, confidence, or geographical proximity.
+
+These provider attributes do not independently establish
+the user's intended destination.
+
+#### Issue 3: Semantic Ambiguity — Bannerman Park
+
+**Problem:**
+
+After successfully resolving The Rooms as a museum,
+the multi-stop journey encountered another ambiguous location:
+Bannerman Park.
+
+| Property | Candidate 1 | Candidate 2 |
+|---|---|---|
+| Name | Bannerman Park | Bannerman Park |
+| Entity category | leisure.park | public_transport.bus |
+| Confidence | 1.0 | 1.0 |
+| Importance | 0.29541860 | 0.00006436 |
+| Entity type | Public park | Bus stop |
+
+**Resolution:**
+
+Reused the existing category-aware resolution mechanism.
+
+The multi-stop test supplied the following category constraints:
+
+    expectedCategories: {
+      0: 'entertainment.museum',
+      1: 'leisure.park'
+    }
+
+Location indexes correspond to the ordered collection of
+intermediate waypoints followed by the final destination.
+
+No location-specific conditions or hardcoded place identifiers
+were required inside the navigation service.
+
+**Result:**
+
+Both intermediate waypoints were successfully resolved,
+and the complete multi-stop route was computed.
+
+This demonstrated that the category-aware resolution
+mechanism is reusable across different location types.
+
+#### Issue 4: Inconsistent Provider Response Structures
+
+**Problem:**
+
+Geoapify geocoding and nearby-place search endpoints expose
+category information using different response structures.
+
+Geocoding responses may contain a singular category field,
+while nearby-place responses may contain a categories array.
+
+**Resolution:**
+
+Extended the shared provider normalization mechanism
+to expose a consistent internal location structure.
+
+Additional normalized metadata includes:
+
+- category
+- categories
+- resultType
+- importance
+- popularity
+- matchType
+- street
+- houseNumber
+- city
+- postcode
+- countryCode
+
+Unavailable optional metadata is represented using null
+values or empty arrays where appropriate.
+
+**Result:**
+
+The navigation service can use normalized category information
+without depending directly on endpoint-specific response formats.
+
+SVC-001 regression tests were successfully executed following
+the normalization changes.
+
+#### Issue 5: Asynchronous Test Execution Order
+
+**Problem:**
+
+The additional regression tests executed concurrently with
+the original integration tests, producing interleaved
+terminal output.
+
+**Root Cause:**
+
+Tests 1–6 were implemented inside the asynchronous runTests()
+function, while Tests 7–12 were initially placed outside it.
+
+Calling runTests().catch() did not block subsequent
+module-level execution.
+
+**Resolution:**
+
+Move all twelve tests into the same asynchronous runTests()
+function, await each asynchronous operation, and place the
+final success message after the last test.
+
+Use a centralized error handler to report failures and
+set a non-zero process exit code.
+
+**Expected Result:**
+
+Predictable sequential execution, consistent error handling,
+and a final success message only after all tests complete.
+
+This was a test-runner structure issue rather than a
+navigation service implementation defect.
+
+### 5. Integration Test Results
+
+| Test ID | Test Scenario | Expected Result | Observed Result | Status |
+|---|---|---|---|---|
+| SVC-003-T01 | Known location resolution | Avalon Mall resolved | Location resolved | PASS |
+| SVC-003-T02 | Single-destination journey | Valid route returned | 3.08 km, 6.49 min | PASS |
+| SVC-003-T03 | Multi-stop journey | Two waypoints and three segments | 7.72 km, 15.46 min | PASS |
+| SVC-003-T04 | Ambiguous destination | Clarification required | Clarification returned | PASS |
+| SVC-003-T05 | Invalid origin coordinates | HTTP-style error 400 | Input rejected | PASS |
+| SVC-003-T06 | Missing destination | HTTP-style error 400 | Input rejected | PASS |
+| SVC-003-T07 | Same name, different categories | Ambiguity detected | Museum and bus stop returned | PASS |
+| SVC-003-T08 | Museum category resolution | Museum resolved | Correct category returned | PASS |
+| SVC-003-T09 | Bus stop category resolution | Bus stop resolved | Correct category returned | PASS |
+| SVC-003-T10 | Valid confirmed place ID | Selected candidate resolved | Correct place ID returned | PASS |
+| SVC-003-T11 | Invalid confirmed place ID | HTTP-style error 400 | Invalid ID rejected | PASS |
+| SVC-003-T12 | Invalid category mapping | HTTP-style error 400 | Invalid index rejected | PASS |
+
+**Total Tests:** 12
+
+**Passed:** 12
+
+**Failed:** 0
+
+**Observed Pass Rate:** 100%
+
+### 6. Verified Multi-Stop Journey
+
+Journey sequence:
+
+    Current Location
+        -> The Rooms (Museum)
+        -> Bannerman Park (Public Park)
+        -> Avalon Mall
+
+| Segment | From | To | Distance (km) | Duration (min) |
+|---|---|---|---:|---:|
+| 1 | Current Location | The Rooms | 2.45 | 5.24 |
+| 2 | The Rooms | Bannerman Park | 0.92 | 2.14 |
+| 3 | Bannerman Park | Avalon Mall | 4.35 | 8.07 |
+
+| Metric | Observed Value |
+|---|---|
+| Routing provider | OpenRouteService |
+| Routing profile | driving-car |
+| Total locations | 4 |
+| Intermediate waypoints | 2 |
+| Route segments | 3 |
+| Total distance | 7.7217 km |
+| Total estimated driving duration | 15.455 minutes |
+| Geometry type | LineString |
+| Geometry coordinate count | 247 |
+| Journey status | success |
+
+The observed route preserved the requested waypoint order.
+All named locations were resolved using provider-returned
+coordinates.
+
+### 7. Architectural and Design Decisions
+
+- Separation of concerns between provider adapters and
+  navigation orchestration.
+- Consistent provider response normalization.
+- Geographic context-aware geocoding.
+- Semantic category-aware entity resolution.
+- Human-in-the-loop candidate confirmation.
+- Conservative ambiguity handling.
+- Fail-fast input validation.
+- Reusable, location-independent resolution logic.
+- Sequential asynchronous integration testing.
+- Centralized error handling.
+
+The navigation service does not fabricate coordinates,
+distances, or estimated journey durations.
+
+### 8. Known Limitations
+
+- Geographic proximity bias does not guarantee geographical
+  containment.
+- Provider confidence scores are not guaranteed probabilities
+  of matching user intent.
+- The confidence threshold of 0.9 is an application-level
+  heuristic rather than a provider-guaranteed accuracy threshold.
+- Category filtering operates on returned geocoding candidates
+  and may miss relevant entities outside the result limit.
+- Exact-name matching may require further improvement for
+  full-address queries and alternative location names.
+- Provider data and rankings may change over time.
+- Current integration tests depend on live external services.
+- Confirmed place IDs are validated against fresh provider
+  candidates; complete session-bound confirmation remains pending.
+- Full journey-level confirmation has not yet been independently
+  tested.
+- Journey routing preserves the requested order rather than
+  optimizing waypoint order.
+- Estimated journey duration excludes stop activities and
+  has not been verified against live traffic.
+- Natural-language category extraction and AI-driven
+  clarification remain pending.
+- Provider outage and timeout recovery require additional testing.
+
+### 9. Evidence
+
+Test execution command:
+
+    cd backend
+    node scripts/test-navigation-service.js
+
+Planned evidence screenshot:
+
+    docs/evidence/SVC-003-navigation-service-success.png
+
+### 10. Conclusion
+
+The navigation orchestration service successfully demonstrated
+verified location resolution, geographic disambiguation,
+category-aware entity resolution, candidate confirmation,
+multi-stop routing, and input validation.
+
+All twelve integration test scenarios passed in the observed
+execution.
+
+The service provides a reusable foundation for REST API
+integration and subsequent AI agentic planning.
+
+**Functional Validation Status: PASS**
+
+**Sequential Test Runner Revalidation: Pending confirmation**
