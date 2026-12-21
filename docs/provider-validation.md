@@ -970,3 +970,83 @@ integration and subsequent AI agentic planning.
 **Functional Validation Status: PASS**
 
 **Sequential Test Runner Revalidation: Pending confirmation**
+
+
+## SVC-004 — Navigation REST API Integration
+
+### Objective
+
+Expose navigation services through validated REST API endpoints
+using a modular Express controller-service architecture.
+
+### Implementation
+
+- Zod 4 request validation schemas.
+- Reusable request validation middleware.
+- Centralized error handling.
+- Thin asynchronous navigation controllers.
+- Modular Express Router.
+- Integration with existing server security middleware.
+
+### API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /api/navigation/resolve | Named location resolution |
+| POST | /api/navigation/nearby | Nearby-place search |
+| POST | /api/navigation/plan | Single and multi-stop planning |
+| POST | /api/navigation/route | Coordinate-based routing |
+| GET | /api/health | Backend and database health |
+
+### Integration Test Results
+
+| ID | Scenario | Expected HTTP | Result |
+|---|---|---|---|
+| API-001 | Named location resolution | 200 | PASS |
+| API-002 | Nearby coffee shops | 200 | PASS |
+| API-003 | Direct route computation | 200 | PASS |
+| API-004 | Single-destination journey | 200 | PASS |
+| API-005 | Multi-stop journey | 200 | PASS |
+| API-006 | Ambiguous location | 200 | PASS |
+| API-007 | Candidate confirmation | 200 | PASS |
+| API-008 | Invalid candidate ID | 400 | PASS |
+| API-009 | Unsupported category | 400 | PASS |
+| API-010 | Invalid location index | 400 | PASS |
+| API-011 | Unexpected request field | 400 | PASS |
+
+### Additional Verification
+
+- Schema validation and default assignment: PASS.
+- Validation middleware: 2/2 tests passed.
+- Centralized error handling: 7/7 simulated tests passed.
+- Database health regression: PASS.
+- Invalid coordinates: PASS.
+- Malformed JSON handling: PASS.
+- Unknown endpoint handling: PASS.
+
+### Architectural Decisions
+
+- Strict request schemas reject unexpected fields.
+- Controllers consume validated request data only.
+- Express 5 forwards rejected asynchronous promises.
+- Clarification is represented as an application-level outcome.
+- POST requests carry structured navigation payloads.
+- Provider errors use consistent HTTP status and error codes.
+- Unexpected internal errors return generic client messages.
+
+### Limitations
+
+- Live-provider results may change over time.
+- Authentication and session-bound confirmation are pending.
+- Coordinate validation does not establish real-world provenance.
+- Actual provider outages have not yet been tested.
+- AI orchestration and frontend integration are pending.
+
+### Evidence
+
+- Automated script: backend/scripts/test-navigation-api.js
+- Screenshot: docs/evidence/SVC-004-navigation-api-success.png
+
+### Final Status
+
+PASS — Navigation REST API implementation and integration testing.
