@@ -1050,3 +1050,236 @@ using a modular Express controller-service architecture.
 ### Final Status
 
 PASS — Navigation REST API implementation and integration testing.
+
+
+## AI-001 — Gemini Provider Validation
+
+### Objective
+
+Integrate a hosted AI model capable of structured travel intent
+extraction while minimizing operational costs and response latency.
+
+### Provider Configuration
+
+- Provider: Google Gemini API
+- SDK: @google/genai v3.12.0
+- Selected model: gemini-3.1-flash-lite
+- Temperature: 0
+- Configured timeout: 10,000 milliseconds
+- Output format: Schema-constrained JSON
+- Authentication: Server-side API key
+- Cost strategy: Free-tier usage
+
+### Model Discovery
+
+Successfully authenticated with the Gemini API and retrieved
+the available Flash-family models.
+
+Result: PASS.
+
+### Issue 1 — Model Generation Failure
+
+Initial model: gemini-2.5-flash-lite
+
+Observed result:
+- Error type: ApiError
+- HTTP status: 404
+- Structured generation: FAIL
+
+Although the model appeared in the model discovery response,
+the content generation request was unsuccessful.
+
+### Troubleshooting Approach
+
+- Confirmed SDK installation.
+- Confirmed API authentication through model discovery.
+- Preserved the original prompt and response schema.
+- Changed only the configured model identifier.
+- Improved error diagnostics with API key redaction.
+- Repeated the structured generation test.
+
+### Resolution
+
+Changed the configured model to gemini-3.1-flash-lite.
+
+Structured generation subsequently passed.
+
+The exact provider-side cause of the original HTTP 404
+was not independently established.
+
+### Structured Generation Test
+
+Input:
+
+"Take me to Avalon Mall, stop for gas and coffee,
+and arrive within 30 minutes."
+
+Actual model output:
+
+{
+  "destination": "Avalon Mall",
+  "stops": ["gas", "coffee"],
+  "maxTotalMinutes": 30
+}
+
+### Test Results
+
+| ID | Scenario | Expected | Actual | Result |
+|---|---|---|---|---|
+| AI-001-01 | SDK installation | Successful | v3.12.0 | PASS |
+| AI-001-02 | API connectivity | Model catalog | Retrieved | PASS |
+| AI-001-03 | Initial model generation | Valid JSON | HTTP 404 | FAIL |
+| AI-001-04 | Replacement model generation | Valid JSON | Valid JSON | PASS |
+| AI-001-05 | Destination extraction | Avalon Mall | Avalon Mall | PASS |
+| AI-001-06 | Stop extraction | Gas, coffee | Gas, coffee | PASS |
+| AI-001-07 | Stop order | Gas before coffee | Preserved | PASS |
+| AI-001-08 | Time constraint | 30 minutes | 30 minutes | PASS |
+| AI-001-09 | Response latency | Within 10 seconds | 1,296 ms | PASS |
+| AI-001-10 | Token monitoring | Usage available | 109 tokens | PASS |
+
+### Performance Metrics
+
+| Metric | Observed Value |
+|---|---:|
+| Response latency | 1,296 ms |
+| Target latency | 10,000 ms |
+| Prompt tokens | 67 |
+| Output tokens | 42 |
+| Total tokens | 109 |
+| Service tier | Standard |
+
+These measurements represent one successful generation
+request and are not aggregate performance statistics.
+
+### Security and Privacy
+
+- API key stored in the backend environment configuration.
+- API key excluded from source code and client responses.
+- Diagnostic error messages redact the configured API key.
+- Synthetic navigation request used during provider testing.
+- Model output does not contain generated coordinates,
+  route distances, or estimated travel times.
+
+### Known Limitations
+
+- Free-tier quotas and billing status require verification.
+- Model availability may change.
+- Latency may vary between requests.
+- Structured output does not guarantee semantic correctness.
+- Provider timeout and quota-exhaustion recovery are pending.
+- Two moderate npm dependency vulnerabilities were reported
+  during installation and require investigation.
+
+### Evidence
+
+- Test script: backend/scripts/test-ai-generation.js
+- Screenshot:
+  docs/evidence/AI-001-structured-generation-success.png
+
+### Final Status
+
+PASS — Gemini provider connectivity and structured generation
+verified using gemini-3.1-flash-lite.
+
+
+## AI-002 — Production Trip Intent Schema and Prompt
+
+### Objective
+
+Define a validated contract between the AI model and the
+deterministic navigation backend.
+
+### Implementation
+
+- Zod-based structured trip intent schema.
+- JSON Schema generation for model-constrained output.
+- Named and category-based intermediate stops.
+- Required and optional stop classification.
+- Hard and soft relative time constraints.
+- Transportation profile allowlist.
+- Cross-field validation.
+- Targeted clarification responses.
+- Versioned system prompt.
+- Prompt-level security instructions.
+
+### Prompt Configuration
+
+Prompt version: 1.0.0
+
+### Initialization Test
+
+Actual output:
+
+Prompt version: 1.0.0
+Schema type: object
+Schema fields:
+- status
+- destination
+- stops
+- constraints
+- profile
+- clarificationQuestion
+
+Result: PASS.
+
+### Architectural Decisions
+
+- The AI model extracts travel intent.
+- The backend validates all generated plans.
+- External mapping services verify real-world locations.
+- Route distances and durations are provider-derived.
+- Explicit unsupported constraints must not be silently ignored.
+- Tool execution remains under backend control.
+
+### Known Limitations
+
+- Production schema generation has been initialized but
+  has not yet been tested with a live model response.
+- Absolute arrival deadlines, budgets and accessibility
+  constraints are not currently supported.
+- Prompt instructions alone do not guarantee security.
+- Agentic tool execution and constraint evaluation are pending.
+
+### Final Status
+
+PARTIAL PASS — Schema and prompt initialization verified.
+Production model integration and behavioral tests pending.
+
+
+### Additional Issue — Temporary Model Unavailability
+
+Primary model: gemini-3.1-flash-lite
+
+Observed failure:
+- HTTP status: 503
+- Provider reported temporary high demand.
+- Production adapter correctly converted the failure
+  into a controlled AIProviderError.
+- Previously successful baseline generation also failed.
+
+Troubleshooting:
+- Repeated the known-good baseline test.
+- Inspected the provider error message.
+- Preserved the existing prompt and schema.
+- Tested an alternative available model.
+
+Alternative model: gemini-3.5-flash-lite
+
+Observed results:
+- Structured generation: PASS
+- Destination and stop extraction: Correct
+- Time constraint extraction: Correct
+- Response latency: 1,361 ms
+- Input tokens: 67
+- Output tokens: 42
+- Total tokens: 109
+
+Resolution:
+- Selected gemini-3.5-flash-lite as the primary model.
+- Retained gemini-3.1-flash-lite as a potential fallback.
+
+Automatic fallback execution remains pending.
+
+This incident demonstrates the need for bounded retries,
+alternative model selection, and conventional navigation
+fallback during AI provider unavailability.

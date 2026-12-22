@@ -19,6 +19,11 @@ export class ProviderError extends Error {
         signal: AbortSignal.timeout(10000)
       })
     } catch (error) {
+      console.error('Mapping provider request failed:', {
+        provider: new URL(url).hostname,
+        errorType: error.name,
+        causeCode: error.cause?.code ?? null
+      })
       if (
         error.name === 'TimeoutError' ||
         error.name === 'AbortError'

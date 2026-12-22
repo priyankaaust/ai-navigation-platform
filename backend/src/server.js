@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit'
 import pool from './config/database.js'
 import navigationRoutes from './routes/navigation.routes.js'
 import { errorHandler } from './middleware/error-handler.js'
+import aiRoutes from './routes/ai.routes.js'
 
 
 const app = express()
@@ -59,6 +60,8 @@ app.get('/api/health', async (req, res) => {
  * Registers navigation REST API endpoints.
  */
 app.use('/api/navigation', navigationRoutes)
+
+app.use('/api/ai', aiRoutes)
 
 app.use((req, res) => {
   res.status(404).json({

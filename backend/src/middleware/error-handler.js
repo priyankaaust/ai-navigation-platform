@@ -5,6 +5,9 @@
  * for application, request parsing, and external provider errors.
  */
 
+import {
+  AIProviderError
+} from '../ai/gemini.adapter.js'
 import { ProviderError } from '../utils/provider-client.js'
 
 /**
@@ -21,6 +24,35 @@ export function errorHandler(err, req, res, next) {
 
   if (res.headersSent) {
     return next(err)
+  }
+
+
+if (err instanceof AIProviderError) {
+
+  const allowedStatuses = [400, 502, 503, 504]
+
+  const status = allowedStatuses.includes(
+    err.statusCode
+  )
+    ? err.statusCode
+    : 502
+
+  const codes = {
+    400: 'INVALID_AI_REQUEST',
+    502: 'AI_PROVIDER_ERROR',
+    503: 'AI_PROVIDER_UNAVAILABLE',
+    504: 'AI_PROVIDER_TIMEOUT'
+  }
+
+  console.error('AI request failed:', {
+    status,
+    type: err.name
+  })
+
+  return res.status(status).json({
+    error: err.message,
+    code: codes[status]
+  })
   }
 
   if (err instanceof ProviderError) {
