@@ -1,8 +1,10 @@
-
 /**
  * @file gemini.adapter.js
  * @description Converts natural-language navigation requests
  * into validated structured trip intents using Gemini.
+ *
+ * Supports bounded model fallback, response validation,
+ * shared timeout management and dependency injection.
  */
 
 import 'dotenv/config'
@@ -20,12 +22,14 @@ import {
   TRIP_PLANNER_SYSTEM_PROMPT
 } from './prompts.js'
 
+
 /**
  * Represents a controlled AI provider or validation failure.
  */
 export class AIProviderError extends Error {
 
   constructor(message, statusCode = 502) {
+
     super(message)
 
     this.name = 'AIProviderError'
@@ -33,16 +37,19 @@ export class AIProviderError extends Error {
   }
 }
 
+
 /**
  * Creates a configured Gemini client.
  *
- * @returns {GoogleGenAI}
+ * @param {number} timeoutMs - Request timeout.
+ * @returns {GoogleGenAI} Configured Gemini client.
  */
 function createClient(timeoutMs) {
 
   const apiKey = process.env.GEMINI_API_KEY
 
   if (!apiKey) {
+
     throw new AIProviderError(
       'AI provider is not configured',
       503
@@ -50,39 +57,45 @@ function createClient(timeoutMs) {
   }
 
   return new GoogleGenAI({
+
     apiKey,
+
     httpOptions: {
       timeout: timeoutMs
     }
   })
 }
 
+
 /**
- * Extracts and validates a structured travel intent.
+ * Extracts and validates a structured travel intent
+ * using one specified Gemini model.
  *
  * @param {string} request - Natural-language travel request.
+ * @param {string} model - Gemini model identifier.
+ * @param {number} timeoutMs - Maximum attempt duration.
  * @returns {Promise<object>} Validated plan and AI metadata.
  */
 async function generateWithModel(
-    request,
-    model,
-    timeoutMs
-  ) {
+  request,
+  model,
+  timeoutMs
+) {
 
   if (
     typeof request !== 'string' ||
     !request.trim() ||
     request.length > 2000
   ) {
+
     throw new AIProviderError(
       'Invalid travel request',
       400
     )
   }
 
-  //const model = process.env.GEMINI_MODEL
-
   if (!model) {
+
     throw new AIProviderError(
       'AI model is not configured',
       503
@@ -90,6 +103,7 @@ async function generateWithModel(
   }
 
   const ai = createClient(timeoutMs)
+
   const startedAt = performance.now()
 
   let response
@@ -97,15 +111,22 @@ async function generateWithModel(
   try {
 
     response = await ai.models.generateContent({
+
       model,
 
       contents: request.trim(),
 
       config: {
+
         abortSignal: AbortSignal.timeout(timeoutMs),
-        systemInstruction: TRIP_PLANNER_SYSTEM_PROMPT,
+
+        systemInstruction:
+          TRIP_PLANNER_SYSTEM_PROMPT,
+
         temperature: 0,
+
         responseMimeType: 'application/json',
+
         responseJsonSchema: tripPlanJsonSchema
       }
     })
@@ -115,8 +136,12 @@ async function generateWithModel(
     const status = Number(error.status)
 
     console.error('AI provider request failed:', {
+
       type: error.name,
-      status: Number.isFinite(status) ? status : null
+
+      status: Number.isFinite(status)
+        ? status
+        : null
     })
 
     if (
@@ -125,13 +150,17 @@ async function generateWithModel(
       status === 408 ||
       status === 504
     ) {
+
       throw new AIProviderError(
         'AI request timed out',
         504
       )
     }
 
-    if ([401, 403, 404, 429, 503].includes(status)) {
+    if (
+      [401, 403, 404, 429, 503].includes(status)
+    ) {
+
       throw new AIProviderError(
         'AI provider is temporarily unavailable',
         503
@@ -147,17 +176,22 @@ async function generateWithModel(
   let parsed
 
   try {
+
     parsed = JSON.parse(response.text)
+
   } catch {
+
     throw new AIProviderError(
       'AI returned an invalid JSON response',
       502
     )
   }
 
-  const validated = tripPlanSchema.safeParse(parsed)
+  const validated =
+    tripPlanSchema.safeParse(parsed)
 
   if (!validated.success) {
+
     throw new AIProviderError(
       'AI returned an invalid trip plan',
       502
@@ -165,11 +199,15 @@ async function generateWithModel(
   }
 
   return {
+
     plan: validated.data,
 
     metadata: {
+
       provider: 'gemini',
+
       model,
+
       promptVersion: PROMPT_VERSION,
 
       latencyMs: Math.round(
@@ -177,13 +215,16 @@ async function generateWithModel(
       ),
 
       inputTokens:
-        response.usageMetadata?.promptTokenCount ?? null,
+        response.usageMetadata?.promptTokenCount ??
+        null,
 
       outputTokens:
-        response.usageMetadata?.candidatesTokenCount ?? null,
+        response.usageMetadata?.candidatesTokenCount ??
+        null,
 
       totalTokens:
-        response.usageMetadata?.totalTokenCount ?? null
+        response.usageMetadata?.totalTokenCount ??
+        null
     }
   }
 }
@@ -193,119 +234,198 @@ async function generateWithModel(
  * Generates a validated trip intent using a primary model
  * and at most one fallback model within a shared time budget.
  *
+ * Dependencies can be injected for deterministic testing
+ * without making external API requests.
+ *
  * @param {string} request - Natural-language travel request.
+ * @param {object} dependencies - Optional injected dependencies.
  * @returns {Promise<object>} Validated intent and metadata.
  */
-export async function generateTripIntent(request) {
+export async function generateTripIntent(
 
-    const totalBudgetMs = 10000
-    const startedAt = performance.now()
-  
-    const primaryModel = process.env.GEMINI_MODEL
-  
-    const fallbackModel =
-      process.env.GEMINI_FALLBACK_MODEL
-  
-    const models = [...new Set(
-      [primaryModel, fallbackModel].filter(Boolean)
-    )]
-  
-    if (!primaryModel) {
-      throw new AIProviderError(
-        'AI model is not configured',
-        503
-      )
-    }
-  
-    const attempts = []
-  
-    let lastError
-  
-    for (let index = 0; index < models.length; index++) {
-  
-      const remainingMs = Math.floor(
-        totalBudgetMs -
-        (performance.now() - startedAt)
-      )
-  
-      if (remainingMs <= 0) {
-        break
-      }
-  
-      const model = models[index]
-  
-      const timeoutMs =
-        index === 0 && models.length > 1
-          ? Math.min(5000, remainingMs)
-          : remainingMs
-  
-      const attemptStartedAt = performance.now()
-  
-      try {
-  
-        const result = await generateWithModel(
-          request,
-          model,
-          timeoutMs
-        )
-  
-        attempts.push({
-          model,
-          status: 'success',
-          latencyMs: Math.round(
-            performance.now() - attemptStartedAt
-          )
-        })
-  
-        return {
-          ...result,
-  
-          metadata: {
-            ...result.metadata,
-  
-            fallbackUsed: index > 0,
-  
-            totalLatencyMs: Math.round(
-              performance.now() - startedAt
-            ),
-  
-            attempts
-          }
-        }
-  
-      } catch (error) {
-  
-        lastError = error
-  
-        attempts.push({
-          model,
-          status: 'failed',
-          statusCode: error.statusCode ?? null,
-          latencyMs: Math.round(
-            performance.now() - attemptStartedAt
-          )
-        })
-  
-        if (
-          !(error instanceof AIProviderError) ||
-          ![502, 503, 504].includes(error.statusCode)
-        ) {
-          throw error
-        }
-  
-        console.warn('AI model attempt failed:', {
-          model,
-          statusCode: error.statusCode
-        })
-      }
-    }
-  
-    const error = new AIProviderError(
-      'AI planning is temporarily unavailable',
-      lastError?.statusCode ?? 504
+  request,
+
+  {
+    generateModel = generateWithModel,
+    now = () => performance.now(),
+    primaryModel = process.env.GEMINI_MODEL,
+    fallbackModel = process.env.GEMINI_FALLBACK_MODEL
+  } = {}
+
+) {
+
+  if (
+    typeof request !== 'string' ||
+    !request.trim() ||
+    request.length > 2000
+  ) {
+
+    throw new AIProviderError(
+      'Invalid travel request',
+      400
     )
-  
-    error.attempts = attempts
-  
-    throw error
   }
+
+  const totalBudgetMs = 10000
+
+  const startedAt = now()
+
+  if (!primaryModel) {
+
+    throw new AIProviderError(
+      'AI model is not configured',
+      503
+    )
+  }
+
+  // Prevent duplicate attempts against the same model.
+
+  const models = [...new Set(
+
+    [primaryModel, fallbackModel].filter(Boolean)
+
+  )]
+
+  const attempts = []
+
+  let lastError
+
+  for (let index = 0; index < models.length; index++) {
+
+    const remainingMs = Math.floor(
+
+      totalBudgetMs - (now() - startedAt)
+
+    )
+
+    // Do not start another attempt if the budget is exhausted.
+
+    if (remainingMs <= 0) {
+
+      break
+    }
+
+    const model = models[index]
+
+    // Reserve time for fallback when another model is available.
+
+    const timeoutMs =
+      index === 0 && models.length > 1
+
+        ? Math.min(5000, remainingMs)
+
+        : remainingMs
+
+    const attemptStartedAt = now()
+
+    try {
+
+      const result = await generateModel(
+
+        request,
+
+        model,
+
+        timeoutMs
+
+      )
+
+      // Reject responses arriving outside the shared budget.
+
+      if (now() - startedAt >= totalBudgetMs) {
+
+        throw new AIProviderError(
+
+          'AI response exceeded the total time budget',
+
+          504
+        )
+      }
+
+      attempts.push({
+
+        model,
+
+        status: 'success',
+
+        latencyMs: Math.round(
+          now() - attemptStartedAt
+        )
+      })
+
+      return {
+
+        ...result,
+
+        metadata: {
+
+          ...result.metadata,
+
+          fallbackUsed: index > 0,
+
+          totalLatencyMs: Math.round(
+            now() - startedAt
+          ),
+
+          attempts
+        }
+      }
+
+    } catch (error) {
+
+      lastError = error
+
+      attempts.push({
+
+        model,
+
+        status: 'failed',
+
+        statusCode: error.statusCode ?? null,
+
+        latencyMs: Math.round(
+          now() - attemptStartedAt
+        )
+      })
+
+      // Only retry controlled provider failures.
+
+      if (
+        !(error instanceof AIProviderError) ||
+        ![502, 503, 504].includes(error.statusCode)
+      ) {
+
+        throw error
+      }
+
+      console.warn('AI model attempt failed:', {
+
+        model,
+
+        statusCode: error.statusCode
+      })
+    }
+  }
+
+  const budgetExhausted =
+    now() - startedAt >= totalBudgetMs
+
+  const error = new AIProviderError(
+
+    budgetExhausted
+
+      ? 'AI planning exceeded the total time budget'
+
+      : 'AI planning is temporarily unavailable',
+
+    budgetExhausted
+
+      ? 504
+
+      : lastError?.statusCode ?? 504
+  )
+
+  error.attempts = attempts
+
+  throw error
+}

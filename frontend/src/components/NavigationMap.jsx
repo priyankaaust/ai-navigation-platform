@@ -5,8 +5,7 @@
  * journey stops and provider-generated route geometry.
  */
 
-import { useEffect } from 'react'
-
+import { useEffect, useMemo } from 'react'
 import {
   MapContainer,
   TileLayer,
@@ -52,6 +51,7 @@ function createMarker(color, label) {
 
 const originIcon = createMarker('#2563eb', 'S')
 const destinationIcon = createMarker('#dc2626', 'D')
+const liveIcon = createMarker('#16a34a', 'L')
 
 function MapViewport({ location, routePositions }) {
 
@@ -81,25 +81,30 @@ function MapViewport({ location, routePositions }) {
 
 export default function NavigationMap({
   location,
-  journey
+  journey,
+  liveLocation = null
 }) {
 
   // GeoJSON uses longitude, latitude.
   // Leaflet uses latitude, longitude.
 
-  const routePositions =
-    journey?.route?.geometry?.coordinates?.map(
-      ([longitude, latitude]) => [
-        latitude,
-        longitude
-      ]
-    ) ?? []
+  const coordinates = journey?.route?.geometry?.coordinates
+
+const routePositions = useMemo(
+  () => coordinates?.map(
+    ([longitude, latitude]) => [
+      latitude,
+      longitude
+    ]
+  ) ?? [],
+  [coordinates]
+)
 
   const origin = journey?.origin ?? location
 
-  const stops = journey?.stops?.map(
-    stop => stop.location
-  ) ?? journey?.waypoints ?? []
+  const stops = journey?.stops?.length
+  ? journey.stops.map(stop => stop.location)
+  : journey?.waypoints ?? []
 
   const destination = journey?.destination
 
@@ -132,6 +137,25 @@ export default function NavigationMap({
         >
           <Popup>Starting location</Popup>
         </Marker>
+      )}
+
+      {liveLocation && (
+
+      <Marker
+        position={[
+          liveLocation.latitude,
+          liveLocation.longitude
+        ]}
+        icon={liveIcon}
+      >
+
+        <Popup>
+          Live GPS position
+          {' — '}
+          Accuracy: {Math.round(liveLocation.accuracy)} m
+        </Popup>
+
+      </Marker>
       )}
 
       {stops.map((stop, index) => (

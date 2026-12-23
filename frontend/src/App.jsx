@@ -24,6 +24,9 @@ import {
   LocateFixed,
   ShieldCheck
 } from 'lucide-react'
+import useLiveNavigation from './hooks/useLiveNavigation'
+
+import LiveNavigation from './components/LiveNavigation'
 
 function App() {
 
@@ -71,6 +74,7 @@ function App() {
   const [loading, setLoading] = useState(false)
 
   const [journey, setJourney] = useState(null)
+  const live = useLiveNavigation()
   const [clarification, setClarification] = useState(null)
 
   const [confirmedLocations, setConfirmedLocations] =
@@ -349,7 +353,7 @@ function App() {
     await submitJourney(updated)
   }
 
-  const busy = loading || locating
+  const busy = loading || locating || live.active
 
   const canPlan =
   sessionReady &&
@@ -659,16 +663,25 @@ function App() {
 
           <div className="h-[420px] relative z-0">
 
-            <NavigationMap
-              location={location}
-              journey={journey}
-            />
+          <NavigationMap
+            location={location}
+            journey={live.active ? live.mapJourney : journey}
+            liveLocation={live.position}
+          />
 
           </div>
 
-          <JourneySummary journey={journey} />
+          {!live.active && (
+            <JourneySummary journey={journey} />
+          )}
 
-          {journey?.planId && (
+          <LiveNavigation
+            live={live}
+            journey={journey}
+            disabled={loading || locating}
+          />
+
+          {journey?.planId && !live.active && (
           <SaveTripButton
             key={journey.planId}
             journey={journey}

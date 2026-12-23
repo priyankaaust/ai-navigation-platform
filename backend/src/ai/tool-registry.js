@@ -147,12 +147,6 @@ const TOOL_REGISTRY = Object.freeze({
       args.points,
       args.profile
     )
-  },
-
-  estimate_stop_duration: {
-    schema: stopDurationSchema,
-
-    execute: args => estimateStopDuration(args)
   }
 })
 
