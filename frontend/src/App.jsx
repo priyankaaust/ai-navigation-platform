@@ -1,5 +1,12 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import TripHistory from './components/TripHistory'
+
+import SaveTripButton from './components/SaveTripButton'
+
+import {
+  initializeSession
+} from './services/trip.api'
 
 import NavigationMap from './components/NavigationMap'
 import JourneySummary from './components/JourneySummary'
@@ -19,6 +26,38 @@ import {
 } from 'lucide-react'
 
 function App() {
+
+  const [historyRefreshKey, setHistoryRefreshKey] =
+  useState(0)
+
+  const [sessionReady, setSessionReady] =
+  useState(false)
+
+  const [sessionError, setSessionError] =
+  useState('')
+
+  useEffect(() => {
+    let active = true
+  
+    initializeSession()
+      .then(() => {
+        if (active) {
+          setSessionReady(true)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setSessionError(
+            'Unable to initialize session. Refresh the page to retry.'
+          )
+        }
+      })
+  
+    return () => {
+      active = false
+    }
+  }, [])
+
 
   const [request, setRequest] = useState('')
   const [location, setLocation] = useState(null)
@@ -313,13 +352,44 @@ function App() {
   const busy = loading || locating
 
   const canPlan =
-    location &&
-    !busy &&
-    (
-      mode === 'ai'
-        ? request.trim()
-        : destination.trim()
-    )
+  sessionReady &&
+  location &&
+  !busy &&
+  (
+    mode === 'ai'
+      ? request.trim()
+      : destination.trim()
+  )
+
+
+    function restoreSavedTrip(trip) {
+      const snapshot = trip.journey_snapshot
+    
+      if (
+        !snapshot?.origin ||
+        !snapshot?.destination ||
+        !snapshot?.route
+      ) {
+        setStatus(
+          'This saved journey does not contain a complete route.'
+        )
+        return
+      }
+    
+      setJourney({
+        ...snapshot,
+        status: 'success',
+        savedTripId: trip.id
+      })
+    
+      setClarification(null)
+      setConfirmedLocations({})
+    
+      setStatus(
+        `Viewing saved journey to ${trip.destination_name}. ` +
+        'Route and travel times are historical estimates.'
+      )
+    }
 
   return (
 
@@ -597,6 +667,31 @@ function App() {
           </div>
 
           <JourneySummary journey={journey} />
+
+          {journey?.planId && (
+          <SaveTripButton
+            key={journey.planId}
+            journey={journey}
+            disabled={busy}
+            onSaved={() =>
+              setHistoryRefreshKey(previous => previous + 1)
+            }
+          />
+        )}
+
+        {sessionReady && (
+          <TripHistory
+            refreshKey={historyRefreshKey}
+            onSelectTrip={restoreSavedTrip}
+            disabled={busy}
+          />
+        )}
+
+        {sessionError && (
+          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            {sessionError}
+          </p>
+        )}
 
         </section>
 

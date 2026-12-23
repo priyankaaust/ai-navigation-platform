@@ -4,7 +4,9 @@
  * @description HTTP controllers for location resolution,
  * nearby-place search, journey planning, and route computation.
  */
-
+import {
+  attachPlanId
+} from '../services/plan-store.service.js'
 import {
     resolveLocation,
     planJourney
@@ -74,12 +76,19 @@ import {
    * @returns {Promise<void>}
    */
   export async function planJourneyController(req, res) {
-  
     const result = await planJourney(
       req.validatedBody
     )
   
-    res.status(200).json(result)
+    const response = attachPlanId(
+      req.sessionId,
+      result,
+      'manual'
+    )
+  
+    res.set('Cache-Control', 'no-store')
+  
+    return res.status(200).json(response)
   }
   
   /**

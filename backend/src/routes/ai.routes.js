@@ -5,6 +5,9 @@
  */
 
 import { Router } from 'express'
+import {
+    sessionMiddleware
+  } from '../middleware/session.middleware.js'
 
 import {
   rateLimit
@@ -41,15 +44,11 @@ const aiRateLimiter = rateLimit({
 })
 
 router.post(
-
-  '/plan',
-
-  aiRateLimiter,
-
-  validateRequest(aiPlanRequestSchema),
-
-  planAIController
-
-)
+    '/plan',
+    aiRateLimiter,
+    validateRequest(aiPlanRequestSchema),
+    sessionMiddleware,
+    planAIController
+  )
 
 export default router

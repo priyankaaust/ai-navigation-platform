@@ -7,6 +7,10 @@
 
 import { Router } from 'express'
 
+import {
+  sessionMiddleware
+} from '../middleware/session.middleware.js'
+
 import { validateRequest } from '../middleware/validate-request.js'
 
 import {
@@ -52,6 +56,7 @@ router.post(
 router.post(
   '/plan',
   validateRequest(planJourneySchema),
+  sessionMiddleware,
   planJourneyController
 )
 

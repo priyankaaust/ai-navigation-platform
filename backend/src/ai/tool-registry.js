@@ -6,7 +6,13 @@
  */
 
 import { z } from 'zod'
+import {
+  saveConfirmedTrip
+} from '../services/trip.service.js'
 
+import {
+  saveTripSchema
+} from '../validators/trip.validator.js'
 import {
   resolveLocation
 } from '../services/navigation.service.js'
@@ -90,6 +96,33 @@ function estimateStopDuration(args) {
  */
 const TOOL_REGISTRY = Object.freeze({
 
+  estimate_stop_duration: {
+    schema: stopDurationSchema,
+  
+    execute: args => estimateStopDuration(args)
+  },
+  
+  save_trip: {
+    schema: saveTripSchema,
+  
+    execute: (args, context) => {
+      if (
+        !context?.sessionId ||
+        context.userConfirmed !== true
+      ) {
+        throw new ProviderError(
+          'Unauthorized trip save operation',
+          400
+        )
+      }
+  
+      return saveConfirmedTrip({
+        ...args,
+        sessionId: context.sessionId
+      })
+    }
+  },
+
   geocode_place: {
     schema: resolveLocationSchema,
 
@@ -139,7 +172,11 @@ export function getAvailableTools() {
  * @param {object} args - Tool arguments.
  * @returns {Promise<*>} Tool execution result.
  */
-export async function executeTool(toolName, args) {
+export async function executeTool(
+  toolName,
+  args,
+  context = {}
+) {
 
   if (
     typeof toolName !== 'string' ||
@@ -162,5 +199,8 @@ export async function executeTool(toolName, args) {
     )
   }
 
-  return await tool.execute(validated.data)
+  return await tool.execute(
+    validated.data,
+    context
+  )
 }
