@@ -10,6 +10,18 @@ The application combines AI-based intent extraction with
 deterministic backend services to reduce hallucination risks
 and improve reliability.
 
+## Quick Review
+
+For a consolidated overview of requirement coverage,
+implemented functionality, advanced AI capabilities,
+test results and supporting evidence, start with the
+following document:
+
+[Reviewer Guide and Requirements Coverage](docs/reviewer-guide.md)
+
+The guide provides direct links to technical documentation,
+evaluation reports and relevant implementation evidence.
+
 ## 1. Core Features
 
 - Natural-language journey planning.
