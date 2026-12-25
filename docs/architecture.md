@@ -1,6 +1,6 @@
 # NavPilot AI — System Architecture
 
-**Project:** Hariat Associate AI Engineer Advanced Assessment  
+**Project:** NavPilot AI — Intelligent Journey Planning and Navigation Platform
 **Scope:** Functional navigation prototype — baseline requirements and selected Advanced A (AI orchestration) and Advanced I (evaluation).
 
 ## 1. Overview

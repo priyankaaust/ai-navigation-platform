@@ -1,0 +1,159 @@
+{
+  "project": "NavPilot AI",
+  "mode": "integration",
+  "executedAt": "2026-12-23T15:52:58.671Z",
+  "totalSuites": 7,
+  "passedSuites": 7,
+  "failedSuites": 0,
+  "suitePassRatePercent": 100,
+  "expectedDeterministicCases": null,
+  "passedDeterministicCases": null,
+  "totalExecutionMs": 44293,
+  "results": [
+    {
+      "id": "Gemini generation",
+      "suite": "Gemini generation",
+      "script": "scripts/test-ai-generation.js",
+      "status": "PASS",
+      "latencyMs": 3972,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": null,
+      "passedCases": 0,
+      "caseResults": []
+    },
+    {
+      "id": "Geocoding service",
+      "suite": "Geocoding service",
+      "script": "scripts/test-geoapify-service.js",
+      "status": "PASS",
+      "latencyMs": 4487,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": null,
+      "passedCases": 0,
+      "caseResults": []
+    },
+    {
+      "id": "Routing service",
+      "suite": "Routing service",
+      "script": "scripts/test-routing-service.js",
+      "status": "PASS",
+      "latencyMs": 1228,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": null,
+      "passedCases": 0,
+      "caseResults": []
+    },
+    {
+      "id": "Multi-stop routing",
+      "suite": "Multi-stop routing",
+      "script": "scripts/test-multi-stop.js",
+      "status": "PASS",
+      "latencyMs": 13236,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": null,
+      "passedCases": 0,
+      "caseResults": []
+    },
+    {
+      "id": "Navigation service",
+      "suite": "Navigation service",
+      "script": "scripts/test-navigation-service.js",
+      "status": "PASS",
+      "latencyMs": 11171,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": null,
+      "passedCases": 0,
+      "caseResults": []
+    },
+    {
+      "id": "Navigation REST API",
+      "suite": "Navigation REST API",
+      "script": "scripts/test-navigation-api.js",
+      "status": "PASS",
+      "latencyMs": 10119,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": null,
+      "passedCases": 0,
+      "caseResults": []
+    },
+    {
+      "id": "Trip repository",
+      "suite": "Trip repository",
+      "script": "scripts/test-trip-repository.js",
+      "status": "PASS",
+      "latencyMs": 80,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": null,
+      "passedCases": 10,
+      "caseResults": [
+        {
+          "caseId": 1,
+          "scenario": "Trip saved successfully",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 2,
+          "scenario": "Ordered stops saved",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 3,
+          "scenario": "Duplicate save prevented",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 4,
+          "scenario": "History retrieved",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 5,
+          "scenario": "Journey snapshot retrieved",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 6,
+          "scenario": "Unauthorized read prevented",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 7,
+          "scenario": "Unauthorized deletion prevented",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 8,
+          "scenario": "Transaction rollback verified",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 9,
+          "scenario": "Authorized deletion successful",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 10,
+          "scenario": "Cascade deletion verified",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        }
+      ]
+    }
+  ]
+}

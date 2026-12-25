@@ -6,10 +6,10 @@ External mapping providers are tested independently before integration into the 
 
 ## 2. Geoapify Geocoding API
 
-**Test ID:** GEO-001  
-**Test date:** December 18, 2026  
-**Test type:** Manual API smoke test  
-**Execution environment:** Ubuntu WSL, Node.js  
+**Test ID:** GEO-001
+**Test date:** December 18, 2026
+**Test type:** Manual API smoke test
+**Execution environment:** Ubuntu WSL, Node.js
 **Integration stage:** Before backend service implementation
 
 ### Test Input
@@ -49,11 +49,11 @@ This test verifies basic connectivity and geocoding for one destination. It does
 
 ## 3. openrouteservice Routing API
 
-**Test ID:** ORS-001  
-**Test date:** December 19, 2026  
-**Test type:** Automated provider smoke test  
-**Execution environment:** Ubuntu WSL, Node.js  
-**Integration stage:** Before backend routing service implementation  
+**Test ID:** ORS-001
+**Test date:** December 19, 2026
+**Test type:** Automated provider smoke test
+**Execution environment:** Ubuntu WSL, Node.js
+**Integration stage:** Before backend routing service implementation
 **Test script:** `backend/scripts/test-routing.js`
 
 ### Test Objective
@@ -121,10 +121,10 @@ The test selects the first geocoding candidate. Production-quality ambiguity res
 
 ## 4. Multi-Stop Routing Validation
 
-**Test ID:** ORS-002  
-**Test date:** December 19, 2026  
-**Test type:** Automated provider integration test  
-**Environment:** Ubuntu WSL, Node.js  
+**Test ID:** ORS-002
+**Test date:** December 19, 2026
+**Test type:** Automated provider integration test
+**Environment:** Ubuntu WSL, Node.js
 **Test script:** `backend/scripts/test-multi-stop.js`
 
 ### Objective
@@ -194,10 +194,10 @@ Validate category-based nearby place search, followed by reusable provider adapt
 
 ## 5. Nearby Place-Search Validation
 
-**Test ID:** GEO-002  
-**Test date:** December 19, 2026  
-**Test type:** Automated provider smoke test  
-**Environment:** Ubuntu WSL, Node.js  
+**Test ID:** GEO-002
+**Test date:** December 19, 2026
+**Test type:** Automated provider smoke test
+**Environment:** Ubuntu WSL, Node.js
 **Test script:** `backend/scripts/test-nearby-places.js`
 
 ### Objective
@@ -260,9 +260,9 @@ From the backend directory, execute:
 
 ## 6. Geoapify Service Adapter Validation
 
-**Test ID:** SVC-001  
-**Test date:** December 19, 2026  
-**Test type:** Service integration and input validation  
+**Test ID:** SVC-001
+**Test date:** December 19, 2026
+**Test type:** Service integration and input validation
 **Test script:** `backend/scripts/test-geoapify-service.js`
 
 ### Objective

@@ -1,6 +1,6 @@
 # NavPilot AI — AI Design and Orchestration
 
-**Assessment scope:** Hariat Associate AI Engineer Advanced Assessment  
+**Project scope:** Intelligent journey planning and navigation
 **Selected advanced features:** A — AI agent and tool orchestration; I — evaluation and regression testing.
 
 ## 1. Design objective

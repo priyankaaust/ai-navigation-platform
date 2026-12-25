@@ -1,7 +1,6 @@
 # NavPilot AI
 
-An AI-powered navigation and journey-planning platform developed
-for the Hariat Associate AI Engineer Advanced Assessment.
+An intelligent, AI-powered navigation and journey-planning platform.
 
 NavPilot AI interprets natural-language travel requests, resolves
 verified locations, computes multi-stop routes, evaluates journey
@@ -443,17 +442,27 @@ for additional details and limitations.
 
 ## 12. Development Contributions and AI Assistance
 
-The developer configured the local environment, integrated
-application components, executed tests, investigated provider
-failures, validated application behaviour and managed
-repository commits.
+NavPilot AI was developed using an AI-assisted software
+engineering approach, combining hands-on implementation
+with AI-enhanced productivity.
 
-ChatGPT was used extensively for AI-assisted architecture
-planning, code generation, implementation guidance,
-debugging, testing and documentation preparation.
+The developer contributed to:
 
-AI-assisted outputs were applied and tested locally during
-development.
+- Requirements analysis and application logic development.
+- Cost-conscious technology and API selection.
+- Code development, modification and system integration.
+- Evaluation of architectural and implementation decisions.
+- Evidence-driven debugging and technical problem-solving.
+- Functional, integration, security and regression testing.
+- Version control and continuous integration.
+
+ChatGPT was used to accelerate development through design
+discussions, code and test generation, troubleshooting,
+alternative solution exploration and documentation.
+
+AI assistance was used to enhance productivity while
+maintaining developer involvement, engineering judgment,
+and functional verification.
 
 See [AI Assistance Disclosure](docs/ai-assistance.md).
 

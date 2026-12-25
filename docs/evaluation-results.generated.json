@@ -1,0 +1,221 @@
+{
+  "project": "NavPilot AI",
+  "mode": "deterministic",
+  "executedAt": "2026-12-25T20:45:00.495Z",
+  "totalSuites": 3,
+  "passedSuites": 3,
+  "failedSuites": 0,
+  "suitePassRatePercent": 100,
+  "expectedDeterministicCases": 28,
+  "passedDeterministicCases": 28,
+  "totalExecutionMs": 854,
+  "results": [
+    {
+      "id": "EVAL-AI-001",
+      "suite": "AI orchestration",
+      "script": "scripts/test-ai-planner.js",
+      "status": "PASS",
+      "latencyMs": 399,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": 10,
+      "passedCases": 10,
+      "caseResults": [
+        {
+          "caseId": 1,
+          "scenario": "Feasible journey",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 2,
+          "scenario": "Hard constraint conflict",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 3,
+          "scenario": "Soft constraint warning",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 4,
+          "scenario": "No time constraint",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 5,
+          "scenario": "Exact time boundary",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 6,
+          "scenario": "AI outage fallback",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 7,
+          "scenario": "Missing destination clarification",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 8,
+          "scenario": "Ambiguous destination",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 9,
+          "scenario": "Nearby location unavailable",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 10,
+          "scenario": "Invalid origin rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "EVAL-SEC-001",
+      "suite": "AI security and validation",
+      "script": "scripts/test-ai-security.js",
+      "status": "PASS",
+      "latencyMs": 204,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": 10,
+      "passedCases": 10,
+      "caseResults": [
+        {
+          "caseId": 1,
+          "scenario": "Approved tool registry",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 2,
+          "scenario": "Unauthorized SQL tool rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 3,
+          "scenario": "Unauthorized URL tool rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 4,
+          "scenario": "Inherited tool property rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 5,
+          "scenario": "Unexpected tool argument rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 6,
+          "scenario": "Unexpected AI coordinates rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 7,
+          "scenario": "Unsupported place category rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 8,
+          "scenario": "Inconsistent deadline rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 9,
+          "scenario": "Invalid provider duration rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 10,
+          "scenario": "Valid stop-duration tool executed",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "EVAL-AI-002",
+      "suite": "Advanced AI evaluation",
+      "script": "scripts/test-ai-advanced.js",
+      "status": "PASS",
+      "latencyMs": 251,
+      "exitCode": 0,
+      "errorType": null,
+      "expectedCases": 8,
+      "passedCases": 8,
+      "caseResults": [
+        {
+          "caseId": 1,
+          "scenario": "Requested waypoint order preserved",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 2,
+          "scenario": "Untrusted place instructions do not execute",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 3,
+          "scenario": "Fallback respects shared time budget",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 4,
+          "scenario": "Exhausted time budget prevents more attempts",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 5,
+          "scenario": "Late model response is rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 6,
+          "scenario": "Unconfirmed trip save rejected",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 7,
+          "scenario": "AI timeout preserves original request",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        },
+        {
+          "caseId": 8,
+          "scenario": "Failed mapping tool prevents fabricated route",
+          "actualOutcome": "Assertions passed",
+          "status": "PASS"
+        }
+      ]
+    }
+  ]
+}
