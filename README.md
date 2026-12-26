@@ -268,6 +268,27 @@ http://localhost:5173
 
 ## 6. Acceptance Scenarios
 
+### Acceptance Scenario Coverage
+
+| Acceptance Scenario | Implemented Functionality | Verification Status |
+| --- | --- | --- |
+| Ambiguous request | Verified location candidates and user clarification | Passed — UI and API testing |
+| Constraint conflict | Deterministic hard and soft constraint evaluation | Passed — UI and automated testing |
+| Untrusted place content | Tool allowlisting and prompt-injection resistance | Passed — controlled automated testing |
+| Provider/model outage | Bounded model fallback, manual planning and graceful error handling | Passed — automated testing and provider failure observations |
+
+Four assessment acceptance scenarios have been addressed
+through functional testing and controlled automated evaluation.
+
+Additional baseline capabilities, including multi-stop routing,
+trip persistence, GPS progress and automatic route recalculation,
+have also been verified.
+
+GPS movement was validated using explicitly labelled simulation.
+
+See the [Reviewer Guide and Requirements Coverage](docs/reviewer-guide.md)
+for detailed requirement mapping and supporting evidence.
+
 ### Scenario 1 — AI Multi-Stop Journey
 
 Use Memorial University as the starting location.
