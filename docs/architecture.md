@@ -369,6 +369,27 @@ Schema and migration:
 - [Initial schema](../database/schema.sql)
 - [Trip snapshot migration](../database/migrations/002_trip_snapshot.sql)
 
+### Database Implementation Scope
+
+The database schema contains six tables, of which three
+are actively used in the current prototype.
+
+| Table | Implementation status |
+| --- | --- |
+| sessions | Active — session management |
+| trips | Active — journey persistence |
+| stops | Active — ordered journey stops |
+| users | Reserved for future user authentication |
+| preferences | Reserved for future personalization |
+| evaluation_events | Reserved for future persistent evaluation logging |
+
+The current application uses anonymous browser sessions
+for trip ownership and stores automated evaluation results
+in JSON reports.
+
+The remaining tables provide a foundation for future
+functional extensions.
+
 ## 10. Trust boundaries and privacy
 
 | Boundary | Control |
