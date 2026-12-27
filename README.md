@@ -22,6 +22,11 @@ following document:
 The guide provides direct links to technical documentation,
 evaluation reports and relevant implementation evidence.
 
+To follow or reproduce the recorded application demonstration,
+see the [Video Demonstration Test Plan](docs/demo-test-plan.md),
+which maps demonstration scenarios to baseline requirements,
+advanced AI capabilities and supporting evidence.
+
 ## 1. Core Features
 
 - Natural-language journey planning.
@@ -472,6 +477,7 @@ for additional details and limitations.
 - [Provider Validation](docs/provider-validation.md)
 - [Development Log](docs/development-log.md)
 - [AI Assistance Disclosure](docs/ai-assistance.md)
+- [Video Demonstration Test Plan](docs/demo-test-plan.md)
 
 ## 12. Development Contributions and AI Assistance
 
