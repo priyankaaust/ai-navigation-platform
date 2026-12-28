@@ -27,6 +27,40 @@ see the [Video Demonstration Test Plan](docs/demo-test-plan.md),
 which maps demonstration scenarios to baseline requirements,
 advanced AI capabilities and supporting evidence.
 
+## Video Demonstration
+
+The recorded demonstration covers the baseline requirements,
+advanced AI capabilities, system architecture, engineering
+decisions, testing, and development reflection.
+
+**Duration:** 24 minutes and 42 seconds
+
+[Watch the NavPilot AI Product Demonstration](https://drive.google.com/file/d/1L3nbjhq1DddFF6N96uuHUv8vk-mFOWi3/view?usp=sharing)
+
+### Video Navigation Guide
+
+| Timestamp | Demonstration |
+| --- | --- |
+| 00:00 | Introduction, implementation summary and technology stack |
+| 04:00 | BL-01 |
+| 05:16 | BL-02 |
+| 07:19 | BL-03 |
+| 08:37 | BL-04 |
+| 10:47 | BL-05 |
+| 13:43 | BL-06 — Part 1 |
+| 14:48 | BL-06 — Part 2 |
+| 16:14 | BL-07 |
+| 17:39 | BL-08 |
+| 19:29 | Advanced A and I |
+| 21:09 | System architecture and engineering decisions |
+| 23:14 | Challenges, reflection and lessons learned |
+
+For detailed acceptance scenarios and supporting evidence, see:
+
+- [Reviewer Guide and Requirements Coverage](docs/reviewer-guide.md)
+- [Video Demonstration Test Plan](docs/demo-test-plan.md)
+- [Evaluation Results](docs/evaluation-results.md)
+
 ## 1. Core Features
 
 - Natural-language journey planning.
